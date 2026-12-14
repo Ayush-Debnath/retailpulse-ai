@@ -1,0 +1,18 @@
+[project]
+name = "retailpulse-ai"
+version = "0.1.0"
+description = "Enterprise retail intelligence, demand forecasting, inventory optimization and experimentation platform."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+authors = [
+    { name = "Ayush Debnath" }
+]
+
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+]
