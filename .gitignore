@@ -225,3 +225,57 @@ __marimo__/
 # RetailPulse AI reproducibility
 !uv.lock
 !.python-version
+
+# ==========================================
+# RetailPulse AI - Project Specific
+# ==========================================
+
+# Local data
+/data/bronze/*
+/data/silver/*
+/data/gold/*
+/data/external/*
+
+# Model and pipeline artifacts
+/artifacts/*
+
+# Application logs
+/logs/*
+*.log
+
+# MLflow
+/mlruns/
+/mlartifacts/
+/mlflow.db
+
+# Spark
+/spark-warehouse/
+/metastore_db/
+derby.log
+
+# Local database files
+*.sqlite
+*.sqlite3
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Local IDE configuration
+.vscode/
+.idea/
+
+# Testing and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+coverage.xml
+
+# Preserve directory placeholders
+!.gitkeep
+
+# Reproducibility
+!uv.lock
+!.python-version
