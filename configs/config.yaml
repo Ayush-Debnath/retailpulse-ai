@@ -1,0 +1,22 @@
+project:
+  name: "RetailPulse AI"
+  project_id: "NSR-2026-047"
+  random_seed: 42
+
+data:
+  file_format: "parquet"
+  compression: "snappy"
+
+forecasting:
+  horizon_days: 28
+  validation_days: 28
+  test_days: 28
+  backtest_folds: 3
+
+inventory:
+  target_service_level: 0.95
+
+experimentation:
+  significance_level: 0.05
+  statistical_power: 0.80
+  discount_rate: 0.15
