@@ -1,0 +1,152 @@
+"""Centralised logging configuration for RetailPulse AI."""
+
+import json
+import logging
+import os
+import sys
+import time
+from datetime import UTC, datetime
+from logging.handlers import RotatingFileHandler
+from threading import RLock
+
+from retailpulse.core.config import get_config, get_settings
+from retailpulse.core.paths import LOGS_DIR
+
+LOGGER_NAME = "retailpulse"
+
+_LOGGING_LOCK = RLock()
+_CONFIGURED_PID: int | None = None
+
+
+class UTCFormatter(logging.Formatter):
+    """Format console log timestamps in UTC."""
+
+    converter = time.gmtime
+
+
+class JSONFormatter(logging.Formatter):
+    """Convert application log records into JSON."""
+
+    def __init__(self, environment: str) -> None:
+        super().__init__()
+        self.environment = environment
+
+    def format(self, record: logging.LogRecord) -> str:
+        """Return a structured JSON log entry."""
+
+        log_entry = {
+            "timestamp": datetime.fromtimestamp(
+                record.created,
+                tz=UTC,
+            ).isoformat(timespec="milliseconds"),
+            "level": record.levelname,
+            "logger": record.name,
+            "environment": self.environment,
+            "message": record.getMessage(),
+            "module": record.module,
+            "function": record.funcName,
+            "line": record.lineno,
+            "process_id": record.process,
+        }
+
+        if record.exc_info:
+            log_entry["exception"] = self.formatException(record.exc_info)
+
+        return json.dumps(
+            log_entry,
+            ensure_ascii=False,
+        )
+
+
+def create_console_handler() -> logging.StreamHandler:
+    """Create a human-readable console handler."""
+
+    handler = logging.StreamHandler(sys.stdout)
+
+    formatter = UTCFormatter(
+        fmt=("%(asctime)sZ | %(levelname)-8s | %(name)s | %(message)s"),
+        datefmt="%Y-%m-%dT%H:%M:%S",
+    )
+
+    handler.setFormatter(formatter)
+
+    return handler
+
+
+def create_file_handler(
+    environment: str,
+    max_file_size_mb: int,
+    backup_count: int,
+) -> RotatingFileHandler:
+    """Create a rotating JSON log file handler."""
+
+    LOGS_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    log_file = LOGS_DIR / f"retailpulse-{os.getpid()}.log"
+
+    handler = RotatingFileHandler(
+        filename=log_file,
+        maxBytes=max_file_size_mb * 1024 * 1024,
+        backupCount=backup_count,
+        encoding="utf-8",
+        delay=True,
+    )
+
+    handler.setFormatter(JSONFormatter(environment=environment))
+
+    return handler
+
+
+def configure_logging() -> None:
+    """Configure application logging once per process."""
+
+    global _CONFIGURED_PID
+
+    current_pid = os.getpid()
+
+    with _LOGGING_LOCK:
+        if _CONFIGURED_PID == current_pid:
+            return
+
+        settings = get_settings()
+        config = get_config()
+
+        logger = logging.getLogger(LOGGER_NAME)
+
+        logger.setLevel(settings.log_level)
+        logger.propagate = False
+
+        for handler in logger.handlers[:]:
+            logger.removeHandler(handler)
+            handler.close()
+
+        console_handler = create_console_handler()
+        logger.addHandler(console_handler)
+
+        if config.logging.file_enabled:
+            file_handler = create_file_handler(
+                environment=settings.environment,
+                max_file_size_mb=config.logging.max_file_size_mb,
+                backup_count=config.logging.backup_count,
+            )
+
+            logger.addHandler(file_handler)
+
+        _CONFIGURED_PID = current_pid
+
+
+def get_logger(name: str | None = None) -> logging.Logger:
+    """Return a logger within the RetailPulse namespace."""
+
+    configure_logging()
+
+    if not name or name == LOGGER_NAME:
+        return logging.getLogger(LOGGER_NAME)
+
+    if name.startswith(f"{LOGGER_NAME}."):
+        return logging.getLogger(name)
+
+    return logging.getLogger(f"{LOGGER_NAME}.{name}")

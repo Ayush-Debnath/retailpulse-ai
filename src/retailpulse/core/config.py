@@ -65,6 +65,14 @@ class ExperimentationConfig(ConfigModel):
     discount_rate: float = Field(ge=0.0, lt=1.0)
 
 
+class LoggingConfig(ConfigModel):
+    """Application logging configuration."""
+
+    max_file_size_mb: int = Field(gt=0, le=1024)
+    backup_count: int = Field(ge=1, le=100)
+    file_enabled: bool
+
+
 class AppConfig(ConfigModel):
     """Complete application configuration."""
 
@@ -73,6 +81,7 @@ class AppConfig(ConfigModel):
     forecasting: ForecastingConfig
     inventory: InventoryConfig
     experimentation: ExperimentationConfig
+    logging: LoggingConfig
 
 
 class EnvironmentSettings(BaseSettings):

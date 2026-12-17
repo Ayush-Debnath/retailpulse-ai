@@ -20,3 +20,8 @@ experimentation:
   significance_level: 0.05
   statistical_power: 0.80
   discount_rate: 0.15
+
+logging:
+  max_file_size_mb: 10
+  backup_count: 5
+  file_enabled: true
