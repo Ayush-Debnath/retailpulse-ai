@@ -25,3 +25,10 @@ logging:
   max_file_size_mb: 10
   backup_count: 5
   file_enabled: true
+
+retry:
+  max_attempts: 3
+  initial_delay_seconds: 1.0
+  max_delay_seconds: 30.0
+  backoff_multiplier: 2.0
+  jitter_enabled: true

@@ -75,10 +75,43 @@ class LoggingConfig(ConfigModel):
     file_enabled: bool
 
 
+class RetryConfig(ConfigModel):
+    """Retry and recovery policy configuration."""
+
+    max_attempts: int = Field(ge=1, le=10)
+
+    initial_delay_seconds: float = Field(
+        gt=0.0,
+        le=300.0,
+    )
+
+    max_delay_seconds: float = Field(
+        gt=0.0,
+        le=3600.0,
+    )
+
+    backoff_multiplier: float = Field(
+        ge=1.0,
+        le=10.0,
+    )
+
+    jitter_enabled: bool
+
+    @model_validator(mode="after")
+    def validate_delays(self) -> "RetryConfig":
+        """Verify consistency between retry delay settings."""
+
+        if self.initial_delay_seconds > self.max_delay_seconds:
+            raise ValueError("Initial delay cannot exceed maximum delay.")
+
+        return self
+
+
 class AppConfig(ConfigModel):
     """Complete application configuration."""
 
     project: ProjectConfig
+    retry: RetryConfig
     data: DataConfig
     forecasting: ForecastingConfig
     inventory: InventoryConfig

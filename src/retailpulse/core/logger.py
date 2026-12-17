@@ -98,6 +98,10 @@ class JSONFormatter(logging.Formatter):
         "error_code",
         "retryable",
         "cause_type",
+        "operation",
+        "attempt",
+        "max_attempts",
+        "retry_delay_seconds",
     )
 
     def __init__(self, environment: str) -> None:
