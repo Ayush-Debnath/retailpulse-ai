@@ -199,7 +199,7 @@ def configure_logging() -> None:
     current_pid = os.getpid()
 
     with _LOGGING_LOCK:
-        if _CONFIGURED_PID == current_pid:
+        if current_pid == _CONFIGURED_PID:
             return
 
         settings = get_settings()

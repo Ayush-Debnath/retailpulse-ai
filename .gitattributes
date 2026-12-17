@@ -1,0 +1,74 @@
+# ============================================================
+# RetailPulse AI - Repository line-ending policies
+# ============================================================
+
+# Automatically detect text files and normalize to LF.
+* text=auto eol=lf
+
+# Python
+*.py text eol=lf
+*.pyi text eol=lf
+
+# Configuration
+*.toml text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.ini text eol=lf
+*.cfg text eol=lf
+*.lock text eol=lf
+.env.example text eol=lf
+
+# Documentation
+*.md text eol=lf
+*.txt text eol=lf
+*.rst text eol=lf
+
+# SQL
+*.sql text eol=lf
+
+# Containerization and Linux scripts
+Dockerfile text eol=lf
+*.sh text eol=lf
+
+# Windows scripts
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Git configuration
+.gitignore text eol=lf
+.gitattributes text eol=lf
+
+# Jupyter notebooks
+*.ipynb text eol=lf
+
+# Binary images and documents
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+
+# Binary datasets and spreadsheets
+*.parquet binary
+*.feather binary
+*.xlsx binary
+*.xls binary
+*.arrow binary
+
+# Preserve raw CSV bytes
+*.csv -text
+
+# Machine learning artifacts
+*.pkl binary
+*.joblib binary
+*.onnx binary
+*.pt binary
+*.pth binary
+
+# Compressed archives
+*.zip binary
+*.gz binary
+*.tar binary

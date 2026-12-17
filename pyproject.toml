@@ -37,6 +37,10 @@ packages = ["src/retailpulse"]
 [tool.pytest.ini_options]
 minversion = "9.0"
 
+pythonpath = [
+    ".",
+]
+
 testpaths = [
     "tests",
 ]
@@ -97,3 +101,59 @@ title = "RetailPulse AI - Test Coverage Report"
 
 [tool.coverage.xml]
 output = "artifacts/coverage/coverage.xml"
+
+# ============================================================
+# Ruff configuration
+# ============================================================
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+
+src = [
+    "src",
+]
+
+extend-exclude = [
+    "data",
+    "artifacts",
+    "logs",
+    "reports",
+    "notebooks",
+]
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "C4",
+    "PIE",
+    "RUF",
+    "LOG",
+    "TRY004",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "retailpulse",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+skip-magic-trailing-comma = false
+
+# ============================================================
+# RetailPulse AI - Custom quality policies
+# ============================================================
+
+[tool.retailpulse.quality]
+minimum_statement_coverage = 85.0
+minimum_branch_coverage = 80.0

@@ -60,7 +60,7 @@ def check_missing_file(directory: Path) -> None:
             error.__cause__,
             FileNotFoundError,
         ):
-            raise TypeError("Original file exception was lost.")
+            raise TypeError("Original file exception was lost.") from error
 
         print(json.dumps(error.to_dict(), indent=4))
 
