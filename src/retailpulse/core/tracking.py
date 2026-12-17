@@ -112,7 +112,7 @@ class PipelineTracker:
         except Exception:
             duration = perf_counter() - start_time
 
-            self.logger.error(
+            self.logger.exception(
                 "Pipeline failed | %s | %s",
                 self.pipeline_name,
                 self.execution_id,
@@ -179,7 +179,7 @@ class PipelineTracker:
         except Exception:
             duration = perf_counter() - start_time
 
-            self.logger.error(
+            self.logger.exception(
                 "Stage failed | %s | %s",
                 self.pipeline_name,
                 stage_name,
