@@ -41,3 +41,30 @@ def isolate_application_logging(
 
         for handler in original_handlers:
             application_logger.addHandler(handler)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(
+    config: pytest.Config,
+    items: list[pytest.Item],
+) -> None:
+    """Assign test categories according to the test directory."""
+
+    tests_root = config.rootpath / "tests"
+
+    for item in items:
+        if not item.path.is_relative_to(tests_root):
+            continue
+
+        relative_path = item.path.relative_to(tests_root)
+
+        if not relative_path.parts:
+            continue
+
+        category = relative_path.parts[0]
+
+        if category == "unit":
+            item.add_marker(pytest.mark.unit)
+
+        elif category == "integration":
+            item.add_marker(pytest.mark.integration)
