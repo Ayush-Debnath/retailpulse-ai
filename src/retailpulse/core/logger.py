@@ -95,6 +95,9 @@ class JSONFormatter(logging.Formatter):
         "records_rejected",
         "throughput_rps",
         "rejection_rate_pct",
+        "error_code",
+        "retryable",
+        "cause_type",
     )
 
     def __init__(self, environment: str) -> None:

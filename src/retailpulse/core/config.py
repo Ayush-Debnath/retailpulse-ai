@@ -10,10 +10,12 @@ from pydantic import (
     ConfigDict,
     Field,
     SecretStr,
+    ValidationError,
     model_validator,
 )
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from retailpulse.core.exceptions import ConfigurationError
 from retailpulse.core.paths import CONFIG_FILE, ENV_FILE
 
 
@@ -139,18 +141,50 @@ class EnvironmentSettings(BaseSettings):
 def load_yaml_config(
     config_path: Path = CONFIG_FILE,
 ) -> AppConfig:
-    """Load and validate configuration from a YAML file."""
+    """Load and validate application configuration."""
 
-    if not config_path.is_file():
-        raise FileNotFoundError(f"Configuration file not found: {config_path}")
+    try:
+        with config_path.open(
+            "r",
+            encoding="utf-8",
+        ) as file:
+            raw_config = yaml.safe_load(file)
 
-    with config_path.open("r", encoding="utf-8") as file:
-        raw_config = yaml.safe_load(file)
+    except FileNotFoundError as error:
+        raise ConfigurationError(
+            "The application configuration file was not found."
+        ) from error
+
+    except PermissionError as error:
+        raise ConfigurationError(
+            "Permission denied while reading configuration."
+        ) from error
+
+    except yaml.YAMLError as error:
+        raise ConfigurationError(
+            "The configuration file contains invalid YAML."
+        ) from error
+
+    except UnicodeDecodeError as error:
+        raise ConfigurationError(
+            "The configuration file encoding is invalid."
+        ) from error
+
+    except OSError as error:
+        raise ConfigurationError(
+            "Unable to read the application configuration."
+        ) from error
 
     if not isinstance(raw_config, dict):
-        raise TypeError("Configuration file must contain a YAML mapping.")
+        raise ConfigurationError("The configuration must contain a YAML mapping.")
 
-    return AppConfig.model_validate(raw_config)
+    try:
+        return AppConfig.model_validate(raw_config)
+
+    except ValidationError as error:
+        raise ConfigurationError(
+            "Application configuration validation failed."
+        ) from error
 
 
 @lru_cache(maxsize=1)
@@ -162,6 +196,12 @@ def get_config() -> AppConfig:
 
 @lru_cache(maxsize=1)
 def get_settings() -> EnvironmentSettings:
-    """Return cached environment settings."""
+    """Return cached and validated environment settings."""
 
-    return EnvironmentSettings()
+    try:
+        return EnvironmentSettings()
+
+    except ValidationError as error:
+        raise ConfigurationError(
+            "Environment configuration validation failed."
+        ) from error

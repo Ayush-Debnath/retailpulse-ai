@@ -8,10 +8,32 @@ from time import perf_counter
 from typing import Concatenate, ParamSpec, TypeVar
 from uuid import uuid4
 
+from retailpulse.core.exceptions import RetailPulseError
 from retailpulse.core.logger import get_logger
 
 P = ParamSpec("P")
 R = TypeVar("R")
+
+
+def get_error_metadata(
+    error: Exception,
+) -> dict[str, str | bool | None]:
+    """Return approved operational error metadata."""
+
+    cause = error.__cause__
+
+    if isinstance(error, RetailPulseError):
+        return {
+            "error_code": error.error_code,
+            "retryable": error.retryable,
+            "cause_type": (type(cause).__name__ if cause is not None else None),
+        }
+
+    return {
+        "error_code": "RP-UNEXPECTED-001",
+        "retryable": False,
+        "cause_type": (type(cause).__name__ if cause is not None else None),
+    }
 
 
 @dataclass(slots=True)
@@ -109,7 +131,7 @@ class PipelineTracker:
         try:
             yield
 
-        except Exception:
+        except Exception as error:
             duration = perf_counter() - start_time
 
             self.logger.exception(
@@ -118,6 +140,7 @@ class PipelineTracker:
                 self.execution_id,
                 extra={
                     **self._context(),
+                    **get_error_metadata(error),
                     "event": "pipeline_failed",
                     "status": "FAILED",
                     "duration_seconds": round(duration, 6),
@@ -176,7 +199,7 @@ class PipelineTracker:
             duration = perf_counter() - start_time
             metric_values = metrics.to_dict(duration)
 
-        except Exception:
+        except Exception as error:
             duration = perf_counter() - start_time
 
             self.logger.exception(
@@ -185,6 +208,7 @@ class PipelineTracker:
                 stage_name,
                 extra={
                     **context,
+                    **get_error_metadata(error),
                     "event": "stage_failed",
                     "status": "FAILED",
                     "duration_seconds": round(duration, 6),
