@@ -25,7 +25,21 @@ class UTCFormatter(logging.Formatter):
 
 
 class JSONFormatter(logging.Formatter):
-    """Convert application log records into JSON."""
+    """Convert application log records into structured JSON."""
+
+    EXTRA_FIELDS = (
+        "event",
+        "execution_id",
+        "pipeline_name",
+        "stage_name",
+        "status",
+        "duration_seconds",
+        "records_read",
+        "records_written",
+        "records_rejected",
+        "throughput_rps",
+        "rejection_rate_pct",
+    )
 
     def __init__(self, environment: str) -> None:
         super().__init__()
@@ -49,12 +63,17 @@ class JSONFormatter(logging.Formatter):
             "process_id": record.process,
         }
 
+        for field in self.EXTRA_FIELDS:
+            if hasattr(record, field):
+                log_entry[field] = getattr(record, field)
+
         if record.exc_info:
             log_entry["exception"] = self.formatException(record.exc_info)
 
         return json.dumps(
             log_entry,
             ensure_ascii=False,
+            allow_nan=False,
         )
 
 
