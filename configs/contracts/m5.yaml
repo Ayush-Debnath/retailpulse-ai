@@ -1,0 +1,172 @@
+version: "1.0"
+dataset: m5-forecasting-accuracy
+
+tables:
+
+  calendar:
+    filename: calendar.csv
+    grain: calendar_day
+    primary_key: [d]
+    expected_columns: 14
+
+    columns:
+      date:
+        type: date
+        nullable: false
+
+      wm_yr_wk:
+        type: integer
+        nullable: false
+
+      weekday:
+        type: string
+        nullable: false
+
+      wday:
+        type: integer
+        nullable: false
+        minimum: 1
+        maximum: 7
+
+      month:
+        type: integer
+        nullable: false
+        minimum: 1
+        maximum: 12
+
+      year:
+        type: integer
+        nullable: false
+
+      d:
+        type: string
+        nullable: false
+
+      event_name_1:
+        type: string
+        nullable: true
+
+      event_type_1:
+        type: string
+        nullable: true
+
+      event_name_2:
+        type: string
+        nullable: true
+
+      event_type_2:
+        type: string
+        nullable: true
+
+      snap_CA:
+        type: integer
+        nullable: false
+        allowed_values: [0, 1]
+
+      snap_TX:
+        type: integer
+        nullable: false
+        allowed_values: [0, 1]
+
+      snap_WI:
+        type: integer
+        nullable: false
+        allowed_values: [0, 1]
+
+  sales_evaluation:
+    filename: sales_train_evaluation.csv
+    grain: product_store
+    primary_key: [item_id, store_id]
+    expected_columns: 1947
+
+    columns: &sales_identifiers
+      id:
+        type: string
+        nullable: false
+
+      item_id:
+        type: string
+        nullable: false
+
+      dept_id:
+        type: string
+        nullable: false
+
+      cat_id:
+        type: string
+        nullable: false
+
+      store_id:
+        type: string
+        nullable: false
+
+      state_id:
+        type: string
+        nullable: false
+
+    dynamic_columns:
+      prefix: "d_"
+      start: 1
+      end: 1941
+      type: integer
+      nullable: false
+      minimum: 0
+
+  sales_validation:
+    filename: sales_train_validation.csv
+    grain: product_store
+    primary_key: [item_id, store_id]
+    expected_columns: 1919
+
+    columns: *sales_identifiers
+
+    dynamic_columns:
+      prefix: "d_"
+      start: 1
+      end: 1913
+      type: integer
+      nullable: false
+      minimum: 0
+
+  sell_prices:
+    filename: sell_prices.csv
+    grain: product_store_week
+    primary_key: [store_id, item_id, wm_yr_wk]
+    expected_columns: 4
+
+    columns:
+      store_id:
+        type: string
+        nullable: false
+
+      item_id:
+        type: string
+        nullable: false
+
+      wm_yr_wk:
+        type: integer
+        nullable: false
+
+      sell_price:
+        type: decimal
+        nullable: false
+        exclusive_minimum: 0
+
+  submission:
+    filename: sample_submission.csv
+    grain: forecast_series
+    primary_key: [id]
+    expected_columns: 29
+
+    columns:
+      id:
+        type: string
+        nullable: false
+
+    dynamic_columns:
+      prefix: "F"
+      start: 1
+      end: 28
+      type: numeric
+      nullable: false
+      minimum: 0
