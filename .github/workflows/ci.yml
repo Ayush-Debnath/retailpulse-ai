@@ -1,0 +1,103 @@
+name: RetailPulse AI CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retailpulse-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Quality Verification
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    env:
+      RP_ENVIRONMENT: testing
+      RP_DEBUG: "false"
+      RP_LOG_LEVEL: INFO
+      PYTHONUNBUFFERED: "1"
+      PYTHONUTF8: "1"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version-file: ".python-version"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Display environment information
+        run: |
+          python --version
+          uv --version
+          git --version
+
+      - name: Verify dependency lockfile
+        run: uv lock --check
+
+      - name: Install locked dependencies
+        run: uv sync --locked --group dev
+
+      - name: Verify application installation
+        run: |
+          uv run --locked python -c "import retailpulse; print(retailpulse.__file__)"
+
+      - name: Execute quality verification
+        run: uv run --locked python scripts/quality_check.py
+
+      - name: Upload coverage reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: retailpulse-coverage-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/coverage/coverage.xml
+            artifacts/coverage/html/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Verify pull request whitespace
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --check "$BASE_SHA...$HEAD_SHA"
+
+      - name: Publish quality summary
+        if: success()
+        run: |
+          echo "## RetailPulse AI - Quality Verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "All mandatory quality checks passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Check | Status |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| --- | --- |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Dependency lock | Passed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Ruff linting | Passed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Formatting | Passed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Automated tests | Passed |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Coverage thresholds | Passed |" >> "$GITHUB_STEP_SUMMARY"
