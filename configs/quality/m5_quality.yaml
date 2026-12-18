@@ -1,0 +1,151 @@
+version: "1.1"
+dataset: m5-forecasting-accuracy
+
+rules:
+
+  - rule_id: DQ-001
+    description: Sales dataset must contain records
+    metric: sales.total_rows
+    operator: gt
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-002
+    description: Product-store combinations must be unique
+    metric: sales.excess_product_store_rows
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-003
+    description: Sales identifiers must be populated
+    metric: sales.missing_key_rows
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-004
+    description: Calendar dates must be continuous
+    metric: calendar.missing_calendar_days
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-005
+    description: Calendar dates must be valid
+    metric: calendar.missing_or_invalid_dates
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-006
+    description: Selling price keys must be unique
+    metric: prices.excess_price_rows
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-007
+    description: Price identifiers must be populated
+    metric: prices.missing_key_rows
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-008
+    description: Recorded prices must be populated
+    metric: prices.missing_prices
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-009
+    description: Recorded prices must be numeric
+    metric: prices.invalid_prices
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-010
+    description: Negative prices are prohibited
+    metric: prices.negative_prices
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-011
+    description: Zero prices require investigation
+    metric: prices.zero_prices
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-012
+    description: Sales quantities must be valid non-negative integers
+    metric: daily_sales.invalid_cells
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-013
+    description: Daily sales must map to calendar weeks
+    metric: daily_sales.missing_week_days
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-014
+    description: Positive sales must have valid prices
+    metric: daily_sales.unpriced_positive_days
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-015
+    description: Investigate elevated zero-sales frequency
+    metric: daily_sales.zero_pct
+    operator: le
+    threshold: 60.0
+    severity: WARNING
+
+  - rule_id: DQ-016
+    description: Investigate missing daily price coverage
+    metric: daily_sales.missing_price_pct
+    operator: le
+    threshold: 10.0
+    severity: WARNING
+
+  - rule_id: DQ-017
+    description: Sales hierarchy identifiers must be populated
+    metric: hierarchy.blank_rows
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-018
+    description: Sales series identifiers must be unique
+    metric: hierarchy.duplicate_ids
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-019
+    description: Products must have consistent departments and categories
+    metric: hierarchy.item_conflicts
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-020
+    description: Departments must map to consistent categories
+    metric: hierarchy.department_conflicts
+    operator: eq
+    threshold: 0
+    severity: FAIL
+
+  - rule_id: DQ-021
+    description: Stores must map to consistent states
+    metric: hierarchy.store_conflicts
+    operator: eq
+    threshold: 0
+    severity: FAIL

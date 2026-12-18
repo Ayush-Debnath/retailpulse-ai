@@ -40,6 +40,10 @@ PROFILES = {
         "prices_overview.sql",
         "sell_prices.csv",
     ),
+    "hierarchy": (
+        "../quality/hierarchy_integrity.sql",
+        "sales_train_evaluation.csv",
+    ),
 }
 
 
